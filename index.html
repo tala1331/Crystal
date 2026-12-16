@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lost and Found</title>
+<style>
+
+:root{
+  --navy:#142b4a;--blue:#2563a6;--teal:#0f8b8d;--gold:#f4b942;
+  --ink:#243449;--muted:#64748b;--paper:#f4f7fb;--line:#e2e8f0;
+  --white:#fff;--shadow:0 12px 30px rgba(20,43,74,.09)
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Arial,sans-serif}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);line-height:1.55}
+header{
+  background:linear-gradient(115deg,#122743,#1c4773 68%,#147b83);
+  color:white;padding:17px 5%;display:flex;justify-content:space-between;
+  align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 5px 18px #142b4a22
+}
+.logo{font-size:22px;font-weight:800;letter-spacing:.2px}
+nav{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+nav a{color:#edf6ff;text-decoration:none;cursor:pointer;font-size:14px;
+  font-weight:600;padding:9px 12px;border-radius:9px;transition:.2s}
+nav a:hover{background:#ffffff20;color:#fff}
+.container{max-width:1120px;width:92%;margin:32px auto;min-height:65vh}
+.page{display:none}.page.active{display:block;animation:appear .25s ease}
+@keyframes appear{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
+.hero{
+  position:relative;overflow:hidden;text-align:center;padding:65px 22px 58px;
+  border-radius:22px;color:white;
+  background:linear-gradient(120deg,rgba(18,39,67,.96),rgba(28,91,133,.9),rgba(15,139,141,.86));
+  box-shadow:var(--shadow)
+}
+.hero:before,.hero:after{content:"";position:absolute;border:1px solid #ffffff20;border-radius:50%;pointer-events:none}
+.hero:before{width:310px;height:310px;right:-95px;top:-170px}
+.hero:after{width:220px;height:220px;left:-85px;bottom:-145px}
+.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.15;letter-spacing:1px;margin-bottom:12px;color:white}
+.hero p{margin:0 auto 22px;color:#e3f1fa;font-size:16px}
+.search{display:flex;max-width:570px;margin:22px auto 0;position:relative;z-index:1}
+input,textarea,select{
+  width:100%;padding:13px 14px;border:1px solid #d5deea;border-radius:10px;
+  margin:7px 0 15px;font-size:15px;background:white;color:var(--ink);outline:none;
+  transition:border .2s,box-shadow .2s
+}
+input:focus,textarea:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #0f8b8d18}
+textarea{min-height:105px;resize:vertical}
+.search input{margin:0;border-radius:11px 0 0 11px;border:0;padding:15px 17px}
+.search button{border-radius:0 11px 11px 0}
+button{
+  border:0;border-radius:10px;padding:12px 18px;
+  background:var(--blue);color:white;cursor:pointer;font-size:14px;font-weight:700;
+  transition:transform .18s,filter .18s,box-shadow .18s
+}
+button:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 5px 13px #142b4a22}
+button:active{transform:translateY(0)}
+.actions{display:flex;gap:11px;justify-content:center;flex-wrap:wrap;margin-top:20px;position:relative;z-index:1}
+.actions button:first-child{background:var(--gold);color:#26364a}
+.actions button:last-child{background:#fff;color:var(--navy)}
+.secondary{background:#64748b}.danger{background:#c2414b}.success{background:#16856f}
+h2{color:var(--navy);margin:30px 0 17px;font-size:25px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.card,.form-box,.stat,.details{background:var(--white);border:1px solid #e8edf4;border-radius:16px;box-shadow:var(--shadow)}
+.card{overflow:hidden;padding-bottom:17px;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 16px 32px #142b4a18}
+.card img{width:100%;height:180px;object-fit:cover;background:#e8edf3}
+.card h3{margin:14px 16px 5px;color:var(--navy);font-size:18px}
+.card p{margin:7px 16px;color:var(--muted);font-size:14px}
+.card button{margin:9px 16px 0;width:calc(100% - 32px)}
+.form-box{max-width:570px;margin:28px auto;padding:28px}
+.form-box h2{text-align:center;margin:0 0 22px}
+.form-box label{font-weight:700;font-size:13px;color:#40536b}
+.full{width:100%;margin-top:9px}
+.details{padding:24px;display:flex;gap:26px;flex-wrap:wrap}
+.details img{width:310px;max-width:100%;max-height:340px;object-fit:contain;background:#f0f4f8;border-radius:12px}
+.detail-info{flex:1;min-width:220px}.detail-info p{margin:13px 0;line-height:1.6;color:#52647a}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin:22px 0}
+.stat{text-align:center;padding:23px 16px}
+.stat strong{display:block;font-size:32px;color:var(--teal);margin-top:7px}
+.admin-layout{display:grid;grid-template-columns:190px 1fr;gap:20px}
+.sidebar{background:linear-gradient(160deg,var(--navy),#1d527c);border-radius:14px;padding:15px;height:max-content}
+.sidebar button{width:100%;margin:5px 0;text-align:left;background:#ffffff18}
+.table-wrap{overflow-x:auto;background:white;border:1px solid var(--line);border-radius:13px;padding:10px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{padding:13px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+th{background:#edf4fa;color:var(--navy);font-weight:800}
+.empty{background:white;padding:30px;text-align:center;border-radius:14px;color:var(--muted);border:1px dashed #cbd5e1}
+footer{background:var(--navy);color:#dce9f5;text-align:center;padding:23px;margin-top:45px;font-size:13px}
+.hidden{display:none!important}
+@media(max-width:650px){
+  header{justify-content:center;text-align:center;padding:16px 4%}
+  nav{justify-content:center;gap:3px}
+  nav a{font-size:13px;padding:8px 9px}
+  .container{width:94%;margin:20px auto}
+  .hero{padding:48px 15px 42px;border-radius:17px}
+  .hero p{font-size:14px}
+  .admin-layout{grid-template-columns:1fr}
+  .sidebar{display:grid;grid-template-columns:1fr 1fr}
+  .details img{width:100%}
+  .form-box{padding:21px 17px}
+  h2{font-size:22px}
+}
+
+
+/* Item details and admin dashboard improvements */
+.detail-shell{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(260px,1fr);gap:26px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.detail-photo{width:100%;height:340px;object-fit:contain;background:linear-gradient(135deg,#edf3f8,#f8fafc);border-radius:13px}
+.detail-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.detail-heading h2{margin:0;color:var(--navy);font-size:27px}
+.status-pill{display:inline-flex;align-items:center;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;background:#fff4d6;color:#946200}
+.status-pill.approved{background:#dcfce7;color:#166534}.status-pill.rejected{background:#fee2e2;color:#991b1b}
+.detail-description{margin:19px 0;color:#52647a;line-height:1.75;white-space:pre-wrap}
+.detail-meta{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:18px 0}
+.meta-box{background:#f3f7fb;border:1px solid #e5edf5;border-radius:11px;padding:12px}
+.meta-box small{display:block;color:#718096;font-size:11px;text-transform:uppercase;font-weight:800;letter-spacing:.5px}
+.meta-box strong{display:block;color:var(--navy);font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.admin-toolbar{display:grid;grid-template-columns:minmax(160px,1fr) 190px;gap:10px;margin:15px 0}
+.admin-toolbar input,.admin-toolbar select{margin:0}
+.admin-row-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-row-actions button{padding:8px 10px;font-size:12px}
+.status-text{font-weight:800}.status-text.pending{color:#a36a00}.status-text.approved{color:#16856f}.status-text.rejected{color:#c2414b}
+@media(max-width:720px){.detail-shell{grid-template-columns:1fr}.detail-photo{height:250px}.admin-toolbar{grid-template-columns:1fr}}
+
+
+/* Scroll-friendly layout and visual polish */
+html, body { min-height:100%; height:auto; overflow-x:hidden; overflow-y:auto; }
+body { min-height:100vh; }
+header { position:sticky; top:0; z-index:1000; backdrop-filter:blur(12px); }
+main.container { min-height:70vh; padding-bottom:28px; }
+.page.active { min-height:60vh; }
+section { scroll-margin-top:105px; }
+.hero { margin-bottom:34px; }
+#itemList { padding-bottom:8px; }
+.info-section {
+  margin-top:42px; padding:30px; border-radius:18px;
+  background:linear-gradient(135deg,#ffffff,#eef5fa);
+  border:1px solid #e2eaf2; box-shadow:var(--shadow);
+}
+.info-section h2 { margin:0 0 12px; }
+.info-section > p { color:var(--muted); max-width:760px; }
+.info-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:16px; margin-top:22px;
+}
+.info-card {
+  padding:20px; background:#fff; border:1px solid var(--line);
+  border-radius:14px; box-shadow:0 5px 18px rgba(20,43,74,.05);
+}
+.info-card .info-icon { font-size:26px; margin-bottom:8px; }
+.info-card h3 { color:var(--navy); margin-bottom:6px; font-size:16px; }
+.info-card p { color:var(--muted); font-size:14px; }
+.scroll-top {
+  position:fixed; right:20px; bottom:20px; z-index:900;
+  width:46px; height:46px; border-radius:50%; padding:0;
+  background:var(--teal); box-shadow:0 6px 18px #142b4a35;
+  font-size:20px; display:none;
+}
+.scroll-top.show { display:block; }
+footer { margin-top:55px; }
+@media(max-width:650px) {
+  header { position:sticky; top:0; }
+  .info-section { padding:22px 17px; margin-top:30px; }
+  .scroll-top { right:14px; bottom:14px; }
+}
+
+
+.confirm-overlay {
+  position:fixed; inset:0; z-index:3000; display:none;
+  align-items:center; justify-content:center; padding:20px;
+  background:rgba(12,27,45,.58); backdrop-filter:blur(4px);
+}
+.confirm-overlay.show { display:flex; }
+.confirm-box {
+  width:min(100%,390px); padding:30px 25px; text-align:center;
+  background:#fff; border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,.22);
+  animation:appear .2s ease;
+}
+.confirm-icon {
+  width:64px; height:64px; display:grid; place-items:center;
+  margin:0 auto 15px; border-radius:50%; background:#dcfce7;
+  color:#16856f; font-size:32px; font-weight:800;
+}
+.confirm-box h2 { margin:0 0 8px; font-size:23px; }
+.confirm-box p { color:var(--muted); margin-bottom:20px; }
+.confirm-box button { min-width:120px; background:var(--teal); }
+.match-notice{margin:12px 16px;padding:11px 12px;border-radius:10px;background:#e8f7f1;color:#12634f;font-size:13px;border:1px solid #b8e6d5}
+.match-notice strong{display:block;margin-bottom:3px}
+.status-pill.returned{background:#dbeafe;color:#1e40af}
+.status-pill.found{background:#dcfce7;color:#166534}
+.card .status-pill{margin:10px 16px 0}
+.form-hint{font-size:12px;color:var(--muted);margin-top:-8px;margin-bottom:12px}
+
+
+/* Visible redesign pass */
+:root{--paper:#eef3f8;--navy:#10243e;--blue:#286a9d;--teal:#0d9488;--gold:#f6c453}
+body{background:radial-gradient(circle at 10% 0%,#dceaf4 0,transparent 35%),var(--paper)}
+header{padding:19px 5%;background:linear-gradient(115deg,#10243e,#23577e,#0d9488)}
+.logo{font-size:25px}
+nav a{border:1px solid #ffffff22}
+nav a:hover{background:#ffffff18}
+.container{max-width:1200px}
+.hero{padding:75px 25px 65px;background:linear-gradient(135deg,#10243e 0%,#23577e 55%,#0d9488 100%);border-radius:26px}
+.hero h1{letter-spacing:1.4px}
+.card,.form-box,.details,.detail-shell,.stat{border:1px solid #dbe5ef;box-shadow:0 14px 34px rgba(16,36,62,.10)}
+.card{border-radius:18px;padding-bottom:18px}
+.card img{height:205px}
+.card h3{font-size:19px}
+button{border-radius:12px}
+button.full{padding:14px}
+.info-section{border-radius:22px}
+.match-notice{margin:16px 0;padding:15px 17px;border-radius:14px}
+#foundNotice .match-notice{margin:18px 0}
+.status-pill{letter-spacing:.2px}
+.confirm-box{border-radius:24px}
+@media(max-width:650px){.hero{padding:45px 16px}.card img{height:185px}}
+
+
+.browse-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:22px 0 8px;padding:18px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.browse-tools label{display:block;font-size:12px;font-weight:800;color:#40536b}
+.browse-tools select{margin:6px 0 0}
+.faq{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:10px 0;box-shadow:0 5px 18px rgba(20,43,74,.04)}
+.faq summary{font-weight:800;color:var(--navy);cursor:pointer}
+.faq p{margin:12px 0 0;color:var(--muted)}
+.claim-box{background:#f0f8f7;border:1px solid #b9e4dc;padding:16px;border-radius:14px;margin-top:16px}
+.claim-box label{display:block;font-size:13px;font-weight:800;color:#40536b}
+.claim-box textarea{min-height:85px}
+.claim-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:var(--shadow)}
+.claim-card h3{color:var(--navy);margin-bottom:7px}
+.claim-card p{font-size:14px;color:var(--muted);margin:5px 0}
+.claim-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.claim-actions button{padding:9px 12px}
+@media(max-width:650px){.browse-tools{grid-template-columns:1fr;gap:3px}.browse-tools select{margin-bottom:8px}}
+
+
+/* MOBILE-FIRST PHONE LAYOUT */
+:root { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+img, video, canvas, iframe { max-width: 100%; }
+button, input, select, textarea, a { touch-action: manipulation; }
+button, .btn, input[type="submit"] {
+  min-height: 46px;
+  font-size: 15px;
+}
+input, select, textarea {
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  font-size: 16px !important;
+}
+textarea { min-height: 100px; }
+label { display: block; margin: 10px 0 6px; }
+.page {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-left: 14px;
+  padding-right: 14px;
+}
+.form-box, .card, .item-card, .dashboard-card, .panel, .content-box {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+header, nav, .navbar, .topbar {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+nav, .navbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+nav a, .navbar a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 11px;
+  box-sizing: border-box;
+}
+table { display: block; width: 100%; overflow-x: auto; white-space: nowrap; }
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  header, .navbar, nav, .topbar {
+    padding: 10px 12px !important;
+    gap: 6px !important;
+  }
+  .page {
+    padding: 14px 12px 24px !important;
+    margin: 0 auto !important;
+  }
+  h1 { font-size: clamp(23px, 7vw, 31px) !important; line-height: 1.2; }
+  h2 { font-size: clamp(19px, 5.5vw, 25px) !important; line-height: 1.25; }
+  h3 { font-size: 17px !important; }
+  .form-box {
+    width: 100% !important;
+    max-width: 460px !important;
+    margin: 12px auto !important;
+    padding: 18px 15px !important;
+    border-radius: 16px !important;
+  }
+  .form-box button, .form-box .full, button.full {
+    width: 100%;
+    display: block;
+    margin-top: 10px;
+  }
+  .grid, .items-grid, .stats-grid, .dashboard-grid, .report-grid, .filter-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .item-card, .card, .panel, .dashboard-card {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box;
+  }
+  .filters, .filter-bar, .search-row, .form-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 9px !important;
+  }
+  .filters > *, .filter-bar > *, .search-row > *, .form-row > * {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .item-card img, .card img {
+    width: 100%;
+    height: auto;
+    max-height: 230px;
+    object-fit: contain;
+  }
+  .actions, .button-group, .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .actions button, .button-group button, .card-actions button {
+    flex: 1 1 130px;
+  }
+  footer { padding: 18px 12px !important; }
+}
+
+
+/* FINAL VISUAL DESIGN — clean, friendly, mobile-first */
+:root{
+  --navy:#102a43;
+  --blue:#2f6f9f;
+  --teal:#168f8a;
+  --gold:#f2c66d;
+  --paper:#f3f7fa;
+  --ink:#23384b;
+  --muted:#66798a;
+  --line:#dce6ed;
+  --shadow:0 12px 30px rgba(16,42,67,.09);
+}
+body{
+  background:
+    radial-gradient(ellipse at 8% 4%,rgba(22,143,138,.10),transparent 28%),
+    radial-gradient(ellipse at 95% 22%,rgba(242,198,109,.13),transparent 25%),
+    #f3f7fa;
+  color:var(--ink);
+}
+header{
+  background:linear-gradient(115deg,#102a43 0%,#1d5278 58%,#168f8a 100%);
+  padding:14px max(4%,calc((100% - 1200px)/2));
+  border-bottom:3px solid rgba(242,198,109,.85);
+  box-shadow:0 8px 24px rgba(16,42,67,.16);
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:22px;
+  font-weight:850;
+  letter-spacing:.15px;
+  white-space:nowrap;
+}
+nav{gap:5px}
+nav a{
+  border:1px solid transparent;
+  border-radius:999px;
+  padding:9px 12px;
+  font-size:13px;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+nav a:hover{
+  background:rgba(255,255,255,.15);
+  border-color:rgba(255,255,255,.24);
+  transform:translateY(-1px);
+}
+.container{max-width:1160px;margin:28px auto 40px}
+.hero{
+  isolation:isolate;
+  background:linear-gradient(125deg,#102a43 0%,#245d83 56%,#168f8a 100%);
+  border:1px solid rgba(255,255,255,.25);
+  box-shadow:0 18px 40px rgba(16,42,67,.17);
+}
+.hero:before{width:360px;height:360px;border:35px solid rgba(255,255,255,.045);right:-120px;top:-210px}
+.hero:after{width:250px;height:250px;border:25px solid rgba(242,198,109,.12);left:-110px;bottom:-175px}
+.hero h1{font-weight:900;text-shadow:0 3px 14px rgba(0,0,0,.16)}
+.hero p{max-width:540px}
+.search{
+  padding:5px;
+  border-radius:14px;
+  background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 8px 24px rgba(0,0,0,.12);
+}
+.search input{background:#fff;border-radius:10px 0 0 10px}
+.search button{border-radius:0 10px 10px 0;background:var(--gold);color:#20364a}
+button{
+  box-shadow:0 4px 12px rgba(16,42,67,.10);
+  font-weight:750;
+}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(22,143,138,.35);
+  outline-offset:2px;
+}
+.actions button:first-child{background:var(--gold);color:#26384a}
+.actions button:last-child{background:#fff;color:var(--navy)}
+.browse-tools,.info-section,.form-box,.detail-shell,.details,.stat,.card,.claim-card,.faq{
+  border-color:#dce6ed;
+  box-shadow:0 10px 26px rgba(16,42,67,.075);
+}
+.browse-tools{border-radius:18px;padding:20px}
+.card{
+  border-radius:18px;
+  overflow:hidden;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 17px 34px rgba(16,42,67,.13)}
+.card img{background:linear-gradient(135deg,#edf3f6,#f8fafb)}
+.card h3{font-weight:800}
+.card p{line-height:1.55}
+.form-box{
+  border-radius:20px;
+  padding:30px;
+  background:linear-gradient(160deg,#fff,#fbfdfe);
+}
+.form-box h2{font-weight:850}
+input,textarea,select{
+  border-color:#d5e0e8;
+  border-radius:12px;
+  background:#fff;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--teal);
+  box-shadow:0 0 0 4px rgba(22,143,138,.12);
+}
+.stats{gap:16px}
+.stat{border-radius:18px;background:linear-gradient(160deg,#fff,#f8fbfc)}
+.stat strong{color:var(--teal)}
+.sidebar{box-shadow:0 10px 24px rgba(16,42,67,.15)}
+.table-wrap{border-radius:16px}
+th{background:#eaf2f6}
+.info-section{background:linear-gradient(135deg,#fff,#edf5f6)}
+.info-card{border-radius:16px;transition:transform .2s,box-shadow .2s}
+.info-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(16,42,67,.09)}
+.status-pill{border:1px solid rgba(148,98,0,.10)}
+footer{
+  background:linear-gradient(110deg,#102a43,#1d5278);
+  border-top:3px solid var(--gold);
+  line-height:1.8;
+}
+.confirm-box{border:1px solid #e3ebef}
+.scroll-top{background:var(--teal);border:2px solid #fff}
+@media(max-width:650px){
+  header{
+    display:block;
+    padding:12px 12px 10px;
+    text-align:center;
+  }
+  .logo{justify-content:center;font-size:20px;margin-bottom:9px}
+  nav{
+    display:flex;
+    flex-wrap:nowrap;
+    justify-content:flex-start;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:3px 1px 7px;
+    gap:6px;
+    scrollbar-width:thin;
+    -webkit-overflow-scrolling:touch;
+  }
+  nav a{flex:0 0 auto;font-size:12px;padding:8px 11px}
+  .container{width:94%;margin:16px auto 28px}
+  .hero{padding:43px 14px 38px;border-radius:19px}
+  .hero h1{font-size:clamp(27px,8vw,36px)}
+  .search{max-width:100%}
+  .browse-tools{padding:15px}
+  .form-box{padding:22px 16px}
+  .card{border-radius:15px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{padding:18px 10px}
+  .stat strong{font-size:27px}
+  .detail-shell{padding:14px}
+  .detail-meta{grid-template-columns:1fr}
+  .scroll-top{width:43px;height:43px}
+}
+
+
+/* Strict login-first access gate */
+#mainNav.auth-locked { display:none !important; }
+/* Authentication gate: keep the main menu hidden until sign-in succeeds. */
+#mainNav.auth-locked{display:none!important}
+header:has(#mainNav.auth-locked){justify-content:center}
+@media(max-width:650px){
+  header:has(#mainNav.auth-locked) .logo{margin:2px auto}
+}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🔎 Lost and Found</div>
+  <nav id="mainNav" class="auth-locked">
+    <a onclick="showPage('home')">Home</a>
+    <a onclick="showPage('home');setHomeType('Lost')">Lost Items</a>
+    <a onclick="showPage('home');setHomeType('Found')">Found Items</a>
+    <a onclick="showPage('report')">Report Item</a>
+    <a onclick="showPage('myReports')">My Reports</a>
+    <a id="userLoginLink" onclick="showPage('login')">User Login</a>
+    <a onclick="showPage('about')">About / Help</a>
+    <a onclick="showPage('admin')">Admin</a>
+    <a id="logoutLink" class="hidden" onclick="logout()">Logout</a>
+  </nav>
+</header>
+
+<main class="container">
+<section id="home" class="page">
+  <div class="hero">
+    <h1>FIND YOUR LOST ITEMS</h1>
+    <p>Helping you find what you've lost.</p>
+    <div class="search"><input id="searchInput" placeholder="Search for an item..." oninput="renderItems()"><button onclick="renderItems()">🔍</button></div>
+    <div class="actions">
+      <button onclick="openReport('Lost')">Report Lost Item</button>
+      <button onclick="openReport('Found')">Report Found Item</button>
+    </div>
+  </div>
+  <div class="browse-tools">
+    <div><label for="homeTypeFilter">Report Type</label>
+      <select id="homeTypeFilter" onchange="renderItems()">
+        <option value="All">All Items</option><option value="Lost">Lost Items</option><option value="Found">Found Items</option>
+      </select></div>
+    <div><label for="homeCategoryFilter">Category</label>
+      <select id="homeCategoryFilter" onchange="renderItems()">
+        <option value="All">All Categories</option><option>Electronics</option><option>Wallet / Money</option>
+        <option>School Supplies</option><option>Clothing</option><option>Accessories</option><option>Keys</option>
+        <option>Documents / IDs</option><option>Bags</option><option>Other</option>
+      </select></div>
+    <div><label for="homeSort">Sort By</label>
+      <select id="homeSort" onchange="renderItems()">
+        <option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="name">Item Name (A–Z)</option>
+      </select></div>
+  </div>
+  <div id="foundNotice"></div>
+  <h2>Recently Posted Items</h2>
+  <div id="itemList" class="grid"></div>
+
+  <section class="info-section" aria-label="How it works">
+    <h2>How Lost and Found Works</h2>
+    <p>Our website makes it easier for students and community members to report missing belongings and return found items to their owners.</p>
+    <div class="info-grid">
+      <article class="info-card"><div class="info-icon">📝</div><h3>1. Submit a Report</h3><p>Log in, choose Lost or Found, and provide the item's details and location.</p></article>
+      <article class="info-card"><div class="info-icon">🔎</div><h3>2. Search Items</h3><p>Browse approved reports or use the search bar to look for a specific item.</p></article>
+      <article class="info-card"><div class="info-icon">✉️</div><h3>3. Contact the Reporter</h3><p>Open an item's details and contact the person who submitted the report.</p></article>
+    </div>
+  </section>
+  <section class="info-section" aria-label="Helpful reminders">
+    <h2>Helpful Reminders</h2>
+    <div class="info-grid">
+      <article class="info-card"><div class="info-icon">📍</div><h3>Be Specific</h3><p>Include the exact place and date where the item was lost or found.</p></article>
+      <article class="info-card"><div class="info-icon">📷</div><h3>Add a Photo</h3><p>A clear photo can help others recognize the item more easily.</p></article>
+      <article class="info-card"><div class="info-icon">🤝</div><h3>Help Each Other</h3><p>If you recognize an item, contact its reporter and help return it safely.</p></article>
+    </div>
+  </section>
+</section>
+
+<section id="report" class="page">
+  <div class="form-box">
+    <h2>Report Lost / Found Item</h2>
+    <form id="reportForm">
+      <label>Report Type</label>
+      <select id="itemType"><option>Lost</option><option>Found</option></select>
+      <label>Item Name</label><input id="itemName" required maxlength="70" placeholder="Enter item name">
+      <label>Category</label>
+      <select id="itemCategory" required>
+        <option value="">Choose a category</option><option>Electronics</option><option>Wallet / Money</option>
+        <option>School Supplies</option><option>Clothing</option><option>Accessories</option><option>Keys</option>
+        <option>Documents / IDs</option><option>Bags</option><option>Other</option>
+      </select>
+      <label>Color / Identifying Feature</label><input id="itemColor" maxlength="80" placeholder="e.g. black, has a sticker, brand/model">
+      <label>Description</label><textarea id="description" required placeholder="Describe the item"></textarea>
+      <label>Location</label><input id="location" required placeholder="Where was it lost or found?">
+      <label>Date</label><input type="date" id="itemDate" required>
+      <label>Your Contact Email</label><input type="email" id="reportEmail" required placeholder="Enter your email">
+      <label>Upload Photo (any normal photo size — automatically optimized)</label><input type="file" id="itemPhoto" accept="image/*"><p class="form-hint">Clear photos and accurate details help identify belongings. Approved found-item reports can appear as possible matches for lost reports.</p>
+      <button class="full" type="submit">SUBMIT REPORT</button>
+      <button class="full secondary" type="button" onclick="showPage('home')">CANCEL</button>
+    </form>
+  </div>
+</section>
+
+<section id="details" class="page">
+  <h2>Item Details</h2><div id="detailsContent"></div>
+  <br><button class="secondary" onclick="showPage('home')">← Back to Home</button>
+</section>
+
+<section id="myReports" class="page">
+  <h2>My Reports</h2>
+  <p style="margin-bottom:16px;color:#64748b">View the reports you submitted and check their approval status.</p>
+  <div id="myReportsList" class="grid"></div>
+  <h2>Claim Requests I Received</h2>
+  <div id="claimInbox" class="grid"></div>
+  <h2>My Sent Claim Requests</h2>
+  <div id="myClaims" class="grid"></div>
+</section>
+
+<section id="about" class="page">
+  <div class="info-section">
+    <h2>About This Lost and Found Website</h2>
+    <p>This website helps students report missing belongings, share found items, and coordinate the safe return of property.</p>
+    <div class="info-grid">
+      <article class="info-card"><div class="info-icon">📝</div><h3>Report Clearly</h3><p>Choose the correct report type and category. Add the date, location, photo, and identifying details.</p></article>
+      <article class="info-card"><div class="info-icon">🔍</div><h3>Search Carefully</h3><p>Use the search box and filters to browse approved reports. Check the details before contacting a reporter.</p></article>
+      <article class="info-card"><div class="info-icon">🤝</div><h3>Request a Claim</h3><p>If you believe a found item belongs to you, send a claim request with details only the owner is likely to know.</p></article>
+      <article class="info-card"><div class="info-icon">🛡️</div><h3>Protect Your Privacy</h3><p>Do not post passwords, full ID numbers, home addresses, or other sensitive personal information.</p></article>
+    </div>
+  </div>
+  <div class="info-section">
+    <h2>Frequently Asked Questions</h2>
+    <details class="faq"><summary>Why is my report not visible on the Home page?</summary><p>New reports are marked Pending. An administrator must review and approve them first.</p></details>
+    <details class="faq"><summary>How do I know if an item may be mine?</summary><p>Open the item details and compare the description, location, date, and identifying features. You can send a claim request for an approved found item.</p></details>
+    <details class="faq"><summary>What happens after I send a claim request?</summary><p>The person who reported the found item can review your request in My Reports and accept or decline it.</p></details>
+    <details class="faq"><summary>Can I edit or delete my report?</summary><p>You can manage your own pending reports in My Reports. Contact the administrator if an approved report needs correction.</p></details>
+    <details class="faq"><summary>Is this a live online database?</summary><p>This school-project version stores demo data in this browser using localStorage. It is not yet a secure multi-user online system.</p></details>
+  </div>
+</section>
+
+<section id="login" class="page active">
+  <div class="form-box">
+    <div style="text-align:center;margin-bottom:18px">
+      <div style="font-size:42px">🔎</div>
+      <h2 style="margin-bottom:6px">WELCOME TO LOST AND FOUND</h2>
+      <p style="color:#64748b;margin:0">Step 1: Log in to your account to report items and manage your reports.</p>
+    </div>
+    <h2>USER LOGIN</h2>
+    <form id="loginForm">
+      <label>Email Address</label><input type="email" id="loginEmail" required placeholder="Enter your email">
+      <label>Password</label><input type="password" id="loginPassword" required placeholder="Enter your password">
+      <button class="full" type="submit">LOG IN</button>
+    </form>
+    <div style="text-align:center;margin-top:18px;padding-top:16px;border-top:1px solid #e2e8f0">
+      <p style="margin:0 0 10px;color:#64748b">Don't have an account yet?</p>
+      <button class="full secondary" type="button" onclick="showPage('register')">CREATE A NEW ACCOUNT</button>
+      <button class="full" type="button" style="margin-top:10px;background:#1d5278" onclick="showPage('admin')">ADMINISTRATOR LOGIN</button>
+      
+    </div>
+  </div>
+</section>
+
+<section id="register" class="page">
+  <div class="form-box">
+    <h2>CREATE ACCOUNT</h2>
+    <form id="registerForm">
+      <label>Full Name</label><input id="regName" required placeholder="Full name">
+      <label>Email</label><input type="email" id="regEmail" required placeholder="Email">
+      <label>Password (at least 6 characters)</label><input type="password" id="regPassword" required minlength="6" placeholder="Password">
+      <button class="full" type="submit">REGISTER</button>
+    </form>
+    <p style="text-align:center;margin-top:18px">Already have an account? <a href="#" onclick="showPage('login')">Login</a></p>
+  </div>
+</section>
+
+<section id="admin" class="page">
+  <h2>🛡 Admin Dashboard</h2>
+  <form id="adminLogin" class="form-box" onsubmit="adminLogin(event)">
+    <h2>Admin Login</h2>
+    <label for="adminEmail">Email</label>
+    <input type="email" id="adminEmail" autocomplete="username" required placeholder="Admin email">
+    <label for="adminPassword">Password</label>
+    <input type="password" id="adminPassword" autocomplete="current-password" required placeholder="Admin password">
+    <p class="form-hint" style="margin:4px 0 12px">
+      Demo admin account: <b>admin@lostfound.com</b><br>
+      Demo password: <b>admin123</b>
+    </p>
+    <button class="full" type="submit">LOGIN AS ADMIN</button>
+  </form>
+  <div id="adminPanel" class="hidden">
+    <div class="stats">
+      <div class="stat">Total Lost Items<strong id="lostCount">0</strong></div>
+      <div class="stat">Total Found Items<strong id="foundCount">0</strong></div>
+      <div class="stat">Pending Reports<strong id="pendingCount">0</strong></div>
+      <div class="stat">Registered Users<strong id="userCount">0</strong></div>
+    </div>
+    <div class="admin-layout">
+      <div class="sidebar">
+        <button onclick="adminTab('all')">Dashboard / All Reports</button>
+        <button onclick="adminTab('Lost')">Manage Lost Items</button>
+        <button onclick="adminTab('Found')">Manage Found Items</button>
+        <button onclick="manageUsers()">Manage Users</button>
+        <button onclick="adminLogout()">Logout</button>
+      </div>
+      <div>
+        <h3 id="adminTitle">All Reports</h3>
+        <div id="adminFilters" class="admin-toolbar">
+          <input id="adminSearch" placeholder="Search item or location..." oninput="renderAdminItems()">
+          <select id="adminStatus" onchange="renderAdminItems()">
+            <option value="All">All statuses</option><option value="Pending">Pending</option>
+            <option value="Approved">Approved</option><option value="Rejected">Rejected</option>
+          </select>
+          <button type="button" class="secondary" onclick="clearAdminFilters()">Clear Filters</button>
+        </div>
+        <div id="adminItems"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+
+
+<div id="confirmModal" class="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="confirm-box">
+    <div class="confirm-icon">✓</div>
+    <h2 id="confirmTitle">Successfully Submitted!</h2>
+    <p id="confirmMessage">Your report has been submitted successfully.</p>
+    <button type="button" onclick="closeConfirmModal()">OK</button>
+  </div>
+</div>
+
+<button id="scrollTopBtn" class="scroll-top" type="button" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<footer>© 2026 Lost and Found Website<br>Helping people find their missing belongings.<br><small>School project demo · Data is stored in this browser on this device.</small></footer>
+
+<script>
+const read = (key, fallback) => {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch(e) { return fallback; }
+};
+let items = read("lf_items", []);
+let users = read("lf_users", []);
+if (!Array.isArray(users)) users = [];
+// Restore a session only if its email still belongs to a registered account on this device.
+const savedSession = read("lf_currentUser", null);
+const savedAccount = savedSession && Array.isArray(users)
+  ? users.find(u => u && cleanEmail(u.email || u.userEmail || u.username) === cleanEmail(savedSession.email))
+  : null;
+let currentUser = savedAccount ? {
+  name: savedAccount.name || savedAccount.fullName || savedSession.name || "User",
+  email: cleanEmail(savedAccount.email || savedAccount.userEmail || savedAccount.username)
+} : null;
+if (!currentUser) { try { localStorage.removeItem("lf_currentUser"); } catch(e) {} }
+let isAdmin = false;
+let selectedItem = null;
+
+function saveItems(){
+  try { localStorage.setItem("lf_items",JSON.stringify(items)); return true; }
+  catch(e) { showConfirmModal("Storage Error","The browser could not save your data. Please free some device storage and try again.",null); return false; }
+}
+function saveUsers(){
+  try { localStorage.setItem("lf_users",JSON.stringify(users)); return true; }
+  catch(e) { showConfirmModal("Account Not Saved","Your browser could not save this account. Check available device storage and try again.",null); return false; }
+}
+function cleanEmail(value){ return String(value||"").trim().toLowerCase(); }
+function findUserByCredentials(email,password){
+  const normalizedEmail=cleanEmail(email);
+  return users.find(user=>{
+    if(!user || typeof user!=="object") return false;
+    const savedEmail=cleanEmail(user.email || user.userEmail || user.username);
+    const savedPassword=String(user.password ?? user.pass ?? "");
+    return savedEmail===normalizedEmail && (savedPassword===String(password) || savedPassword.trim()===String(password).trim());
+  });
+}
+function esc(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function normalizeText(value){
+  return String(value||"").toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+}
+function getPossibleMatches(item){
+  if(!item || item.type!=="Lost") return [];
+  const words=normalizeText(item.name).split(" ").filter(w=>w.length>2);
+  if(!words.length) return [];
+  return items.filter(other=>{
+    if(other.id===item.id || other.type!=="Found" || other.status!=="Approved" || other.returned) return false;
+    const otherWords=normalizeText(other.name).split(" ").filter(w=>w.length>2);
+    return words.some(w=>otherWords.includes(w));
+  });
+}
+function statusLabel(item){
+  if(item.returned) return "Returned to Owner";
+  if(item.type==="Found" && item.status==="Approved") return "Found Item — Available";
+  return item.status||"Pending";
+}
+function markReturned(id){
+  const item=items.find(i=>i.id===id);
+  if(!item || !currentUser || (item.ownerEmail||item.email)!==currentUser.email){
+    showConfirmModal("Action Not Allowed","You can only update your own report.",null);return;
+  }
+  item.returned=true;item.status="Approved";saveItems();renderMyReports();
+  showConfirmModal("Item Status Updated","Thank you! This item is now marked as returned to its owner.","myReports");
+}
+function showPage(id){
+  const publicPages = ["login", "register", "admin"];
+  const hasUserSession = !!currentUser;
+  const hasAdminSession = !!isAdmin;
+
+  // Before authentication, only login, registration, and the admin sign-in screen are allowed.
+  if (!hasUserSession && !hasAdminSession && !publicPages.includes(id)) {
+    showConfirmModal("Login Required", "Please log in first before opening the website features.", null);
+    id = "login";
+  }
+  if (id === "login" && hasUserSession) id = "home";
+
+  // The Admin page may show its sign-in form, but never its dashboard, until admin authentication succeeds.
+  if (id === "admin") {
+    document.getElementById("adminLogin").classList.toggle("hidden", hasAdminSession);
+    document.getElementById("adminPanel").classList.toggle("hidden", !hasAdminSession);
+  }
+  if (id === "myReports" && !hasUserSession) {
+    showConfirmModal("Login Required", "Please log in first to view your reports.", "login");
+    id = "login";
+  }
+
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const target = document.getElementById(id);
+  if (target) target.classList.add("active");
+  if (id === "home") renderItems();
+  if (id === "myReports") renderMyReports();
+  if (id === "admin" && hasAdminSession) updateDashboard();
+
+  const userLoginLink = document.getElementById("userLoginLink");
+  const logoutLink = document.getElementById("logoutLink");
+  const mainNav = document.getElementById("mainNav");
+  const hasSession = hasUserSession || hasAdminSession;
+  if (mainNav) mainNav.classList.toggle("auth-locked", !hasSession);
+  if (userLoginLink) userLoginLink.classList.toggle("hidden", hasSession);
+  if (logoutLink) logoutLink.classList.toggle("hidden", !hasSession);
+  window.scrollTo(0, 0);
+}
+function openReport(type){
+  if(!currentUser){showConfirmModal("Please Note", "Please login first before submitting a report.", null);showPage("login");return;}
+  document.getElementById("reportForm").reset();
+  document.getElementById("itemType").value=type;
+  document.getElementById("reportEmail").value=currentUser.email;
+  showPage("report");
+}
+async function compressUploadedImage(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error("Could not read image"));
+    reader.onload=()=>{
+      const image=new Image();
+      image.onerror=()=>reject(new Error("Invalid image"));
+      image.onload=()=>{
+        const maxSide=1280;
+        const scale=Math.min(1,maxSide/Math.max(image.width,image.height));
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(image.width*scale));
+        canvas.height=Math.max(1,Math.round(image.height*scale));
+        const context=canvas.getContext("2d");
+        if(!context){reject(new Error("Canvas unavailable"));return;}
+        context.fillStyle="#ffffff";
+        context.fillRect(0,0,canvas.width,canvas.height);
+        context.drawImage(image,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL("image/jpeg",0.78));
+      };
+      image.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+document.getElementById("reportForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  if(!currentUser){showConfirmModal("Please Note", "Please login first.", null);return;}
+  document.getElementById("reportEmail").value=currentUser.email;
+  const file=document.getElementById("itemPhoto").files[0];
+  let photo="";
+  if(file){
+    if(!file.type.startsWith("image/")){showConfirmModal("Please Note", "Please select an image file.", null);return;}
+    try{
+      photo=await compressUploadedImage(file);
+    }catch(error){
+      showConfirmModal("Please Note", "The photo could not be processed. Please try another image.", null);
+      return;
+    }
+  }
+  items.unshift({
+    id:Date.now(),type:document.getElementById("itemType").value,
+    name:document.getElementById("itemName").value.trim(),
+    category:document.getElementById("itemCategory").value,
+    color:document.getElementById("itemColor").value.trim(),
+    description:document.getElementById("description").value.trim(),
+    location:document.getElementById("location").value.trim(),
+    date:document.getElementById("itemDate").value,
+    email:document.getElementById("reportEmail").value.trim(),
+    ownerEmail:currentUser.email,
+    photo,status:"Pending"
+  });
+  try{saveItems();this.reset();showConfirmModal("Report Submitted!","Your report was submitted successfully. It will appear on the Home Page after admin approval.","home");}
+  catch(err){items.shift();showConfirmModal("Please Note", "Storage is full. Try using a smaller photo.", null);}
+});
+function renderItems(){
+  const list=document.getElementById("itemList");
+  const notice=document.getElementById("foundNotice");
+  const q=document.getElementById("searchInput").value.toLowerCase().trim();
+  const approved=items.filter(i=>i.status==="Approved"&&!i.returned);
+  const foundReports=approved.filter(i=>i.type==="Found");
+  const matchingLost=items.filter(i=>i.type==="Lost"&&i.status==="Approved"&&!i.returned&&getPossibleMatches(i).length);
+  notice.innerHTML=(foundReports.length||matchingLost.length)?`<div class="match-notice"><strong>🔔 Found-item updates</strong>${foundReports.length} approved found item(s) are listed.${matchingLost.length?` ${matchingLost.length} lost report(s) may have a matching found item. Check My Reports for details.`:""}</div>`:"";
+  const visible=approved.filter(i=>[i.name,i.location,i.type].some(v=>String(v||"").toLowerCase().includes(q)));
+  if(!visible.length){list.innerHTML='<div class="empty">No approved items found. Try another search or check again later.</div>';return;}
+  list.innerHTML=visible.map(i=>`<article class="card">
+    <img src="${i.photo||'https://placehold.co/400x250?text=No+Photo'}" alt="Item photo">
+    <h3>${esc(i.name)}</h3><p>📍 ${esc(i.location)}</p><p>Type: ${esc(i.type)} · ${esc(i.category||"Other")}</p>
+    <span class="status-pill ${i.type==="Found"?"found":""}">${esc(statusLabel(i))}</span>
+    <button onclick="viewDetails(${i.id})">View Details</button>
+  </article>`).join("");
+}
+function renderMyReports(){
+  const out=document.getElementById("myReportsList");
+  if(!currentUser){out.innerHTML='<div class="empty">Please log in to view your reports.</div>';return;}
+  const mine=items.filter(i=>(i.ownerEmail||i.email)===currentUser.email);
+  if(!mine.length){out.innerHTML='<div class="empty">You have not submitted any reports yet.</div>';return;}
+  out.innerHTML=mine.map(i=>{
+    const matches=getPossibleMatches(i);
+    return `<article class="card">
+      <img src="${i.photo||'https://placehold.co/400x250?text=No+Photo'}" alt="Item photo">
+      <h3>${esc(i.name)}</h3><p>Type: ${esc(i.type)}</p><p>Location: ${esc(i.location)}</p>
+      <p><b>Status:</b> ${esc(statusLabel(i))}</p>
+      ${matches.length?`<div class="match-notice"><strong>🎉 Possible found match!</strong>${matches.map(m=>`${esc(m.name)} — ${esc(m.location)}. <button type="button" onclick="viewDetails(${m.id})">View found item</button>`).join("<br>")}</div>`:""}
+      ${i.returned?"":`<button class="secondary" onclick="editMyReport(${i.id})">Edit Report</button>
+      <button class="danger" style="margin:8px 14px 0;width:calc(100% - 28px)" onclick="deleteMyReport(${i.id})">Delete Report</button>
+      ${i.type==="Found"&&i.status==="Approved"?`<button class="success" onclick="markReturned(${i.id})">Mark as Returned</button>`:""}`}
+    </article>`;
+  }).join("");
+}
+function editMyReport(id){
+  const item=items.find(i=>i.id===id);
+  if(!item || !currentUser || (item.ownerEmail||item.email)!==currentUser.email){showConfirmModal("Please Note", "You can only edit your own reports.", null);return;}
+  if(item.status==="Approved"){showConfirmModal("Please Note", "Approved reports cannot be edited in this demo. Contact the administrator if details need correction.", null);return;}
+  const name=prompt("Update item name:",item.name);
+  if(name===null)return;
+  const location=prompt("Update location:",item.location);
+  if(location===null)return;
+  const description=prompt("Update description:",item.description);
+  if(description===null)return;
+  if(!name.trim()||!location.trim()||!description.trim()){showConfirmModal("Please Note", "Fields cannot be empty.", null);return;}
+  item.name=name.trim();item.location=location.trim();item.description=description.trim();
+  item.status="Pending";
+  saveItems();renderMyReports();showConfirmModal("Report Updated","Your changes were saved and the report was sent for admin review.","myReports");
+}
+function deleteMyReport(id){
+  const item=items.find(i=>i.id===id);
+  if(!item || !currentUser || (item.ownerEmail||item.email)!==currentUser.email){showConfirmModal("Please Note", "You can only delete your own reports.", null);return;}
+  if(confirm("Delete your report?")){
+    items=items.filter(i=>i.id!==id);saveItems();renderMyReports();
+    showConfirmModal("Report Deleted","Your report was successfully deleted.","myReports");
+  }
+}
+
+function viewDetails(id){
+  if (!currentUser) { showConfirmModal("Login Required", "Please log in first to view item details.", "login"); return; }
+  selectedItem=items.find(i=>i.id===id);if(!selectedItem)return;
+  const statusClass=String(selectedItem.status||"Pending").toLowerCase();
+  document.getElementById("detailsContent").innerHTML=`<div class="detail-shell">
+    <div><img class="detail-photo" src="${selectedItem.photo||'https://placehold.co/700x500?text=No+Photo'}" alt="Photo of ${esc(selectedItem.name)}"></div>
+    <div class="detail-info">
+      <div class="detail-heading"><h2>${esc(selectedItem.name)}</h2><span class="status-pill ${statusClass}">${esc(selectedItem.status||"Pending")}</span></div>
+      <p class="detail-description">${esc(selectedItem.description)}</p>
+      ${getPossibleMatches(selectedItem).length?`<div class="match-notice"><strong>🎉 Possible found match!</strong>${getPossibleMatches(selectedItem).map(m=>`${esc(m.name)} found at ${esc(m.location)}.`).join("<br>")}</div>`:""}
+      <div class="detail-meta">
+        <div class="meta-box"><small>Report type</small><strong>${esc(selectedItem.type)}</strong></div>
+        <div class="meta-box"><small>Date</small><strong>${esc(selectedItem.date||"Not provided")}</strong></div>
+        <div class="meta-box"><small>Location</small><strong>${esc(selectedItem.location)}</strong></div>
+        <div class="meta-box"><small>Category</small><strong>${esc(selectedItem.category||"Other")}</strong></div>
+        <div class="meta-box"><small>Color / Identifying Feature</small><strong>${esc(selectedItem.color||"Not provided")}</strong></div>
+        <div class="meta-box"><small>Report ID</small><strong>#${esc(selectedItem.id)}</strong></div>
+      </div>
+      <p style="color:#64748b;font-size:13px">If this item belongs to you or you have useful information, contact the person who submitted this report.</p>
+      ${selectedItem.type==="Found"&&selectedItem.status==="Approved"&&!selectedItem.returned?`<div class="match-notice"><strong>📢 This item has been reported FOUND.</strong>Contact the reporter using the button below to coordinate its return.</div>`:""}
+      <div class="detail-actions"><button onclick="contactReporter()">✉ Contact the Reporter</button></div>
+      ${selectedItem.type==="Found"&&selectedItem.status==="Approved"&&!selectedItem.returned&&currentUser&&(selectedItem.ownerEmail||selectedItem.email)!==currentUser.email?`
+      <div class="claim-box"><h3>Is this your item?</h3><p>Send a claim request. Describe a detail that can help the reporter verify ownership.</p>
+        <label for="claimMessage">Claim details</label><textarea id="claimMessage" maxlength="500" placeholder="Example: I can identify a unique mark or describe what was inside..."></textarea>
+        <button type="button" onclick="submitClaim(${selectedItem.id})">Send Claim Request</button>
+      </div>`:""}
+      ${selectedItem.claims&&selectedItem.claims.some(c=>c.claimantEmail===currentUser?.email)?`<p class="match-notice">You have already sent a claim request for this item. Check My Reports for its status.</p>`:""}
+    </div></div>`;
+  showPage("details");
+}
+function contactReporter(){
+  if(!selectedItem)return;
+  if(!selectedItem.email){
+    showConfirmModal("Contact Not Available","The reporter did not provide an email address.","details");
+    return;
+  }
+  const mailto="mailto:"+encodeURIComponent(selectedItem.email)+"?subject="+encodeURIComponent("Lost and Found inquiry: "+selectedItem.name);
+  showConfirmModal("Opening Email","Your email app will open so you can contact the reporter.","details");
+  window.location.href=mailto;
+}
+document.getElementById("registerForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  const name=document.getElementById("regName").value.trim();
+  const email=cleanEmail(document.getElementById("regEmail").value);
+  const password=document.getElementById("regPassword").value;
+  if(!name || !email || password.length<6){
+    showConfirmModal("Check Your Details","Enter your full name, a valid email, and a password with at least 6 characters.",null);return;
+  }
+  if(users.some(u=>u && cleanEmail(u.email || u.userEmail || u.username)===email)){
+    showConfirmModal("Email Already Registered","This email already has an account in this browser. Please log in instead.", "login");return;
+  }
+  users.push({name,email,password});
+  if(!saveUsers()){users.pop();return;}
+  this.reset();
+  showConfirmModal("Registration Successful!","Your account has been saved on this device. You can now log in using the same email and password.","login");
+});
+document.getElementById("loginForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  const email=cleanEmail(document.getElementById("loginEmail").value);
+  const password=document.getElementById("loginPassword").value;
+  if(!Array.isArray(users) || users.length===0){
+    showConfirmModal("No Account Found on This Device","This version has no saved account yet. Please choose CREATE A NEW ACCOUNT and register again on this same phone/browser, then log in.","register");return;
+  }
+  const user=findUserByCredentials(email,password);
+  if(!user){
+    const emailExists=users.some(u=>u && cleanEmail(u.email || u.userEmail || u.username)===email);
+    showConfirmModal(emailExists?"Password Does Not Match":"Account Not Found",
+      emailExists?"The email is registered on this device, but the password does not match. Check capital letters and spaces, then try again.":"We could not find this email on this device. If you registered using another file, browser, or phone, create an account again in this version.",
+      null);return;
+  }
+  currentUser={name:user.name || user.fullName || "User",email:cleanEmail(user.email || user.userEmail || user.username)};
+  try { localStorage.setItem("lf_currentUser",JSON.stringify(currentUser)); }
+  catch(e){ showConfirmModal("Login Storage Error","Your account was checked, but the browser could not keep the login session. Check device storage and try again.",null); return; }
+  this.reset();
+  showConfirmModal("Login Successful!","Welcome, "+currentUser.name+"! You are now logged in.","home");
+});
+function logout(){
+  // End the user's session and return to the login screen, like a normal sign-out flow.
+  currentUser=null;
+  isAdmin=false;
+  try { localStorage.removeItem("lf_currentUser"); } catch(e) {}
+  document.getElementById("loginForm").reset();
+  showPage("login");
+  showConfirmModal("Logged Out","You have successfully logged out. Please log in again to access your account.","login");
+}
+function adminLogin(event){
+  if(event) event.preventDefault();
+
+  // Normalize the email so capitalization or accidental spaces won't block login.
+  const email=cleanEmail(document.getElementById("adminEmail").value);
+  const password=document.getElementById("adminPassword").value;
+
+  // This is a demo-only administrator account for the school-project prototype.
+  if(email==="admin@lostfound.com" && password==="admin123"){
+    isAdmin=true;
+    document.getElementById("adminLogin").classList.add("hidden");
+    document.getElementById("adminPanel").classList.remove("hidden");
+    document.getElementById("adminLogin").reset();
+    showPage("admin");
+    updateDashboard();
+    showConfirmModal("Admin Login Successful","Welcome to the admin dashboard.","admin");
+  }else{
+    showConfirmModal(
+      "Login Failed",
+      "The admin email or password is incorrect. Use the demo admin account shown above. Regular user accounts cannot log in here.",
+      null
+    );
+  }
+}
+function updateDashboard(){
+  if(!isAdmin)return;
+  document.getElementById("lostCount").textContent=items.filter(i=>i.type==="Lost").length;
+  document.getElementById("foundCount").textContent=items.filter(i=>i.type==="Found").length;
+  document.getElementById("pendingCount").textContent=items.filter(i=>i.status==="Pending").length;
+  document.getElementById("userCount").textContent=users.length;
+  document.getElementById("adminSearch").value="";
+  document.getElementById("adminStatus").value="All";
+  adminTab("all");
+}
+let currentAdminTab="all";
+function adminTab(type){
+  if(!isAdmin)return;
+  currentAdminTab=type;
+  document.getElementById("adminTitle").textContent=type==="all"?"All Reports":"Manage "+type+" Items";
+  document.getElementById("adminFilters").classList.remove("hidden");
+  // Reset old search/status filters whenever switching between report categories.
+  document.getElementById("adminSearch").value="";
+  document.getElementById("adminStatus").value="All";
+  renderAdminItems();
+}
+function clearAdminFilters(){
+  document.getElementById("adminSearch").value="";
+  document.getElementById("adminStatus").value="All";
+  renderAdminItems();
+}
+function renderAdminItems(){
+  if(!isAdmin)return;
+  const q=(document.getElementById("adminSearch").value||"").toLowerCase().trim();
+  const status=document.getElementById("adminStatus").value;
+  const norm=v=>String(v||"").trim().toLowerCase();
+  let list=currentAdminTab==="all"?items:items.filter(i=>norm(i.type)===norm(currentAdminTab));
+  list=list.filter(i=>(status==="All"||norm(i.status)===norm(status))&&
+    (!q||[i.name,i.location,i.description,i.email,i.ownerEmail].some(v=>norm(v).includes(q))));
+  const out=document.getElementById("adminItems");
+  if(!list.length){
+    out.innerHTML='<div class="empty">No reports match these filters. Try Clear Filters or choose All statuses. New reports usually appear as Pending until an admin approves them.</div>';
+    return;
+  }
+  out.innerHTML='<div class="table-wrap"><table><tr><th>Item / Location</th><th>Type</th><th>Status</th><th>Contact</th><th>Actions</th></tr>'+
+    list.map(i=>`<tr><td><b>${esc(i.name)}</b><br><span style="color:#64748b">${esc(i.location)}</span></td><td>${esc(i.type)}</td>
+    <td><span class="status-text ${String(i.status||"Pending").toLowerCase()}">${esc(statusLabel(i))}</span></td><td>${esc(i.email||"—")}</td>
+    <td><div class="admin-row-actions">
+      ${i.status!=="Approved"?`<button class="success" onclick="approveItem(${i.id})">Approve</button>`:""}
+      ${i.status!=="Rejected"&&!i.returned?`<button class="secondary" onclick="rejectItem(${i.id})">Reject</button>`:""}
+      ${i.type==="Found"&&i.status==="Approved"&&!i.returned?`<button class="success" onclick="adminMarkReturned(${i.id})">Returned</button>`:""}
+      <button class="danger" onclick="deleteItem(${i.id})">Delete</button>
+    </div></td></tr>`).join("")+'</table></div>';
+}
+function approveItem(id){
+  const item=items.find(i=>i.id===id);
+  if(item){item.status="Approved";item.returned=false;saveItems();updateDashboard();showConfirmModal("Report Approved","The report is now visible on the Home Page.","admin");}
+}
+function rejectItem(id){
+  const item=items.find(i=>i.id===id);
+  if(item&&confirm("Mark this report as rejected?")){item.status="Rejected";saveItems();updateDashboard();showConfirmModal("Report Rejected","The report status has been updated.","admin");}
+}
+function deleteItem(id){
+  if(confirm("Are you sure you want to permanently delete this report?")){items=items.filter(i=>i.id!==id);saveItems();updateDashboard();showConfirmModal("Report Deleted","The report was successfully deleted.","admin");}
+}
+function adminMarkReturned(id){
+  const item=items.find(i=>i.id===id);if(!item)return;
+  item.returned=true;item.status="Approved";saveItems();updateDashboard();
+  showConfirmModal("Item Marked Returned","The found item has been marked as returned to its owner.","admin");
+}
+function manageUsers(){
+  if(!isAdmin)return;
+  document.getElementById("adminTitle").textContent="Manage Users";
+  document.getElementById("adminFilters").classList.add("hidden");
+  const out=document.getElementById("adminItems");
+  if(!users.length){out.innerHTML='<div class="empty">No registered users.</div>';return;}
+  out.innerHTML='<div class="table-wrap"><table><tr><th>Name</th><th>Email</th></tr>'+
+    users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td></tr>`).join("")+
+    '</table></div>';
+}
+function adminLogout(){
+  // End the administrator session and send the user back to the login screen.
+  isAdmin=false;
+  document.getElementById("adminLogin").classList.remove("hidden");
+  document.getElementById("adminPanel").classList.add("hidden");
+  document.getElementById("adminEmail").value="";
+  document.getElementById("adminPassword").value="";
+  document.getElementById("loginForm").reset();
+  showPage("login");
+  showConfirmModal("Admin Logged Out","You have successfully logged out. Please log in again to continue.","login");
+}
+
+
+// Initialize in the login screen unless a valid saved user session exists.
+document.addEventListener("DOMContentLoaded", function(){
+  const validSession = !!currentUser;
+  const userLoginLink = document.getElementById("userLoginLink");
+  const logoutLink = document.getElementById("logoutLink");
+  const mainNav = document.getElementById("mainNav");
+  if (mainNav) mainNav.classList.toggle("auth-locked", !validSession);
+  if (userLoginLink) userLoginLink.classList.toggle("hidden", validSession);
+  if (logoutLink) logoutLink.classList.toggle("hidden", !validSession);
+  document.getElementById("adminPanel").classList.add("hidden");
+  document.getElementById("adminLogin").classList.remove("hidden");
+  showPage(validSession ? "home" : "login");
+});
+
+let confirmNextPage = null;
+function showConfirmModal(title, message, nextPage) {
+  document.getElementById("confirmTitle").textContent = title;
+  document.getElementById("confirmMessage").textContent = message;
+  confirmNextPage = nextPage || null;
+  document.getElementById("confirmModal").classList.add("show");
+}
+function closeConfirmModal() {
+  document.getElementById("confirmModal").classList.remove("show");
+  const next = confirmNextPage;
+  confirmNextPage = null;
+  if (next) showPage(next);
+}
+
+
+// Enhanced browse filters, claim workflow, and report summaries.
+function setHomeType(type){
+  const el=document.getElementById("homeTypeFilter");
+  if(el)el.value=type;
+  renderItems();
+}
+const originalRenderItems = renderItems;
+renderItems = function(){
+  const list=document.getElementById("itemList");
+  const q=(document.getElementById("searchInput").value||"").toLowerCase().trim();
+  const type=document.getElementById("homeTypeFilter")?.value||"All";
+  const category=document.getElementById("homeCategoryFilter")?.value||"All";
+  const sort=document.getElementById("homeSort")?.value||"newest";
+  let visible=items.filter(i=>i.status==="Approved"&&!i.returned)
+    .filter(i=>type==="All"||i.type===type)
+    .filter(i=>category==="All"||(i.category||"Other")===category)
+    .filter(i=>[i.name,i.location,i.type,i.category,i.color,i.description].some(v=>String(v||"").toLowerCase().includes(q)));
+  if(sort==="oldest")visible.sort((a,b)=>Number(a.id)-Number(b.id));
+  else if(sort==="name")visible.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  else visible.sort((a,b)=>Number(b.id)-Number(a.id));
+  const foundReports=items.filter(i=>i.type==="Found"&&i.status==="Approved"&&!i.returned);
+  const matchingLost=items.filter(i=>i.type==="Lost"&&i.status==="Approved"&&!i.returned&&getPossibleMatches(i).length);
+  document.getElementById("foundNotice").innerHTML=(foundReports.length||matchingLost.length)?`<div class="match-notice"><strong>🔔 Found-item updates</strong>${foundReports.length} approved found item(s) are available to browse.${matchingLost.length?` ${matchingLost.length} lost report(s) may have a possible match.`:""}</div>`:"";
+  if(!visible.length){list.innerHTML='<div class="empty">No approved items match your filters. Try another category or search term.</div>';return;}
+  list.innerHTML=visible.map(i=>`<article class="card">
+    <img src="${i.photo||'https://placehold.co/400x250?text=No+Photo'}" alt="Item photo">
+    <h3>${esc(i.name)}</h3><p>📍 ${esc(i.location)}</p><p>${esc(i.type)} · ${esc(i.category||"Other")}</p>
+    ${i.color?`<p>🎨 ${esc(i.color)}</p>`:""}
+    <span class="status-pill ${i.type==="Found"?"found":""}">${esc(statusLabel(i))}</span>
+    <button onclick="viewDetails(${i.id})">View Details</button>
+  </article>`).join("");
+};
+
+const originalRenderMyReports = renderMyReports;
+renderMyReports = function(){
+  originalRenderMyReports();
+  renderClaimLists();
+};
+function submitClaim(itemId){
+  if(!currentUser){showConfirmModal("Login Required","Please log in before sending a claim request.","login");return;}
+  const item=items.find(i=>i.id===itemId);
+  const message=(document.getElementById("claimMessage")?.value||"").trim();
+  if(!item||item.type!=="Found"||item.status!=="Approved"||item.returned){showConfirmModal("Claim Not Available","This found item is no longer available for a claim request.",null);return;}
+  if((item.ownerEmail||item.email)===currentUser.email){showConfirmModal("Not Allowed","You cannot claim an item that you reported.",null);return;}
+  if(message.length<10){showConfirmModal("More Details Needed","Please provide at least 10 characters to help verify that the item belongs to you.",null);return;}
+  item.claims=Array.isArray(item.claims)?item.claims:[];
+  if(item.claims.some(c=>c.claimantEmail===currentUser.email&&c.status==="Pending")){showConfirmModal("Request Already Sent","You already have a pending claim request for this item.","myReports");return;}
+  item.claims.push({id:Date.now(),claimantName:currentUser.name,claimantEmail:currentUser.email,message,status:"Pending",date:new Date().toISOString()});
+  saveItems();
+  showConfirmModal("Claim Request Sent","Your request was sent to the person who reported this found item. You can track its status in My Reports.","myReports");
+}
+function renderClaimLists(){
+  const inbox=document.getElementById("claimInbox");
+  const sent=document.getElementById("myClaims");
+  if(!inbox||!sent)return;
+  if(!currentUser){inbox.innerHTML='<div class="empty">Log in to view claim requests.</div>';sent.innerHTML='<div class="empty">Log in to view your sent requests.</div>';return;}
+  const received=[];
+  const outgoing=[];
+  items.forEach(item=>(item.claims||[]).forEach(claim=>{
+    if((item.ownerEmail||item.email)===currentUser.email)received.push({item,claim});
+    if(claim.claimantEmail===currentUser.email)outgoing.push({item,claim});
+  }));
+  inbox.innerHTML=received.length?received.map(({item,claim})=>`<article class="claim-card">
+    <h3>${esc(item.name)}</h3><p><b>Claimant:</b> ${esc(claim.claimantName)} (${esc(claim.claimantEmail)})</p>
+    <p><b>Details:</b> ${esc(claim.message)}</p><p><b>Status:</b> ${esc(claim.status)}</p>
+    ${claim.status==="Pending"?`<div class="claim-actions"><button class="success" onclick="decideClaim(${item.id},${claim.id},'Approved')">Accept Claim</button><button class="danger" onclick="decideClaim(${item.id},${claim.id},'Declined')">Decline</button></div>`:""}
+  </article>`).join(""):'<div class="empty">No claim requests received yet.</div>';
+  sent.innerHTML=outgoing.length?outgoing.map(({item,claim})=>`<article class="claim-card">
+    <h3>${esc(item.name)}</h3><p><b>Found at:</b> ${esc(item.location)}</p><p><b>Your request:</b> ${esc(claim.message)}</p><p><b>Claim status:</b> ${esc(claim.status)}</p>
+    ${claim.status==="Approved"?'<p class="status-pill approved">Claim accepted — contact the reporter to arrange collection.</p>':""}
+  </article>`).join(""):'<div class="empty">You have not sent any claim requests.</div>';
+}
+function decideClaim(itemId,claimId,decision){
+  const item=items.find(i=>i.id===itemId);
+  if(!item||!currentUser||(item.ownerEmail||item.email)!==currentUser.email){showConfirmModal("Action Not Allowed","Only the person who reported this item can decide its claim requests.",null);return;}
+  const claim=(item.claims||[]).find(c=>c.id===claimId);
+  if(!claim||claim.status!=="Pending")return;
+  claim.status=decision;
+  if(decision==="Approved"){
+    item.returned=true;
+    item.claims.forEach(c=>{if(c.id!==claimId&&c.status==="Pending")c.status="Closed";});
+  }
+  saveItems();
+  renderMyReports();
+  showConfirmModal(decision==="Approved"?"Claim Accepted":"Claim Declined",
+    decision==="Approved"?"The item is now marked as claimed/returned. The claimant can see the updated status in My Reports.":"The claim request has been declined.", "myReports");
+}
+
+// Add the current category and identifying feature to legacy records without breaking them.
+items.forEach(item=>{
+  if(!item.category)item.category="Other";
+  if(!Array.isArray(item.claims))item.claims=[];
+});
+
+renderItems();
+
+const scrollTopBtn = document.getElementById("scrollTopBtn");
+window.addEventListener("scroll", function () {
+  scrollTopBtn.classList.toggle("show", window.scrollY > 300);
+});
+</script>
+</body>
+</html>
